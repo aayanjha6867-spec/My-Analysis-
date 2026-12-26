@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101827">
+<title>My Analysis — Study Tracker</title>
+<style>
+:root{--bg:#0b1220;--panel:#151f31;--panel2:#1c2940;--text:#eef4ff;--muted:#9aabc5;--blue:#69b7ff;--green:#63dda6;--purple:#c3a0ff;--line:#2b3a53}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(150deg,#101c31,#090f1b 65%);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+main{max-width:850px;margin:auto;padding:22px 16px 50px}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}.eyebrow{color:var(--muted);font-size:11px;letter-spacing:2px}.top h1{margin:3px 0;font-size:28px}.logo{background:#203858;color:var(--blue);border-radius:15px;padding:13px;font-size:24px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.card{background:rgba(21,31,49,.96);border:1px solid var(--line);border-radius:18px;padding:17px;margin-bottom:13px;box-shadow:0 8px 24px #0002}.metric{color:var(--muted);font-size:13px}.value{font-size:27px;font-weight:750;margin-top:5px}.section{font-size:17px;font-weight:700;margin:0 0 13px}.muted{color:var(--muted)}button,input,select{font:inherit}button{border:0;border-radius:12px;padding:11px 15px;background:var(--blue);color:#071321;font-weight:700;cursor:pointer}button.secondary{background:#2b3b55;color:var(--text)}button.stop{background:#ff9a9a;color:#241010}button:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.row>*{flex:1}input,select{width:100%;background:#0e1727;color:var(--text);border:1px solid var(--line);border-radius:11px;padding:11px;min-width:0}.field{margin:9px 0}.field label{display:block;color:var(--muted);font-size:12px;margin-bottom:6px}.timer{text-align:center;padding:12px 0 5px}.timer .value{font-size:44px;letter-spacing:1px}.progress{height:9px;background:#33425a;border-radius:99px;overflow:hidden}.progress span{display:block;height:100%;background:linear-gradient(90deg,#5caeff,#6fe0b0);width:0%}.barlist{display:grid;gap:11px}.barrow{display:grid;grid-template-columns:70px 1fr 48px;gap:8px;align-items:center;font-size:12px;color:var(--muted)}.bar{height:10px;background:#2a3951;border-radius:20px;overflow:hidden}.bar i{display:block;height:100%;background:var(--blue);border-radius:20px}.item{display:flex;align-items:center;gap:9px;padding:10px 0;border-top:1px solid var(--line)}.item:first-child{border-top:0}.item span{flex:1}.item small{color:var(--muted)}.item button{padding:7px 10px}.empty{color:var(--muted);font-size:13px;padding:8px 0}.notice{font-size:12px;color:var(--muted);line-height:1.5}.tabs{display:flex;gap:8px;margin:16px 0}.tabs a{color:var(--muted);text-decoration:none;background:#17243a;padding:8px 12px;border-radius:10px;font-size:13px}
+@media(max-width:520px){main{padding:17px 12px 35px}.grid{gap:9px}.card{padding:14px}.value{font-size:23px}.timer .value{font-size:38px}.top h1{font-size:25px}}
+</style>
+</head>
+<body>
+<main>
+<header class="top"><div><div class="eyebrow">YOUR PERSONAL STUDY TRACKER</div><h1>My Analysis</h1><div class="muted" id="today"></div></div><div class="logo">✦</div></header>
+<div class="grid">
+ <div class="card"><div class="metric">Study time today</div><div class="value" id="todayTime">0h 00m</div></div>
+ <div class="card"><div class="metric">Sessions completed</div><div class="value" id="sessions">0</div></div>
+</div>
+<section class="card">
+ <h2 class="section">Study timer</h2>
+ <div class="field"><label for="subject">Choose subject</label><select id="subject"><option>Maths</option><option>Science</option><option>English</option><option>Social Science</option><option>Computer</option><option>Other</option></select></div>
+ <div class="timer"><div class="value" id="clock">00:00:00</div><div class="muted" id="timerStatus">Ready when you are</div></div>
+ <div class="row" style="margin-top:12px"><button id="start">Start studying</button><button id="pause" class="secondary" disabled>Pause</button><button id="finish" class="stop" disabled>Finish</button></div>
+ <p class="notice">Time is counted only while the timer is running. Your records are saved in this browser on this device.</p>
+</section>
+<section class="card">
+ <h2 class="section">Daily goal</h2>
+ <div class="row"><div class="field"><label for="goal">Target hours per day</label><input id="goal" type="number" min="0.5" max="24" step="0.5" value="3"></div><div style="padding-top:18px"><button id="saveGoal" class="secondary">Save goal</button></div></div>
+ <div class="row" style="justify-content:space-between;margin:5px 0 8px"><span class="muted" id="goalText">0 of 3 hours</span><strong id="goalPct">0%</strong></div><div class="progress"><span id="goalBar"></span></div>
+</section>
+<section class="card">
+ <h2 class="section">Last 7 days</h2><div class="barlist" id="weekly"></div>
+</section>
+<section class="card">
+ <h2 class="section">Subject breakdown</h2><div id="subjects" class="barlist"><div class="empty">Your subject analytics will appear after your first session.</div></div>
+</section>
+<section class="card">
+ <h2 class="section">Study tasks</h2>
+ <div class="row"><input id="taskInput" placeholder="e.g. Revise algebra"><button id="addTask">Add</button></div>
+ <div id="tasks" style="margin-top:10px"></div>
+</section>
+<section class="card">
+ <h2 class="section">Recent study sessions</h2><div id="history"></div>
+ <div class="row" style="margin-top:12px"><button class="secondary" id="export">Export my data</button><button class="secondary" id="reset">Reset all data</button></div>
+</section>
+<p class="notice" style="text-align:center">My Analysis · Your progress, one session at a time.</p>
+</main>
+<script>
+const KEY='myAnalysis_v1';
+let data=JSON.parse(localStorage.getItem(KEY)||'null')||{sessions:[],tasks:[],goal:3};
+let running=false,startedAt=0,elapsed=0,tick=null;
+const $=id=>document.getElementById(id);
+const save=()=>localStorage.setItem(KEY,JSON.stringify(data));
+const fmt=s=>{s=Math.max(0,Math.floor(s));let h=Math.floor(s/3600),m=Math.floor(s%3600/60),sec=s%60;return [h,m,sec].map(n=>String(n).padStart(2,'0')).join(':')};
+const human=s=>{let h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`${h}h ${String(m).padStart(2,'0')}m`:`${m}m`};
+const dayKey=d=>{let x=new Date(d);return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`};
+const today=dayKey(new Date());
+$('today').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+function currentElapsed(){return elapsed+(running?(Date.now()-startedAt)/1000:0)}
+function paintClock(){$('clock').textContent=fmt(currentElapsed())}
+function start(){if(running)return;running=true;startedAt=Date.now();$('start').disabled=true;$('pause').disabled=false;$('finish').disabled=false;$('timerStatus').textContent='Study session in progress';tick=setInterval(paintClock,250)}
+function pause(){if(!running)return;elapsed=currentElapsed();running=false;clearInterval(tick);$('start').disabled=false;$('pause').disabled=true;$('timerStatus').textContent='Paused — resume when ready';paintClock()}
+function finish(){let secs=Math.floor(currentElapsed());if(secs>=1){data.sessions.unshift({date:new Date().toISOString(),subject:$('subject').value,seconds:secs});save()}running=false;elapsed=0;clearInterval(tick);$('start').disabled=false;$('pause').disabled=true;$('finish').disabled=true;$('timerStatus').textContent=secs>=1?'Session saved!':'No time recorded';paintClock();render()}
+$('start').onclick=start;$('pause').onclick=pause;$('finish').onclick=finish;
+function render(){
+ const todays=data.sessions.filter(s=>dayKey(s.date)===today),total=todays.reduce((a,s)=>a+s.seconds,0);
+ $('todayTime').textContent=human(total);$('sessions').textContent=todays.length;
+ const goal=Math.max(.5,Number(data.goal)||3),pct=Math.min(100,total/(goal*3600)*100);
+ $('goal').value=goal;$('goalText').textContent=`${(total/3600).toFixed(1)} of ${goal} hours`;$('goalPct').textContent=Math.round(pct)+'%';$('goalBar').style.width=pct+'%';
+ const days=[];for(let i=6;i>=0;i--){let d=new Date();d.setDate(d.getDate()-i);let k=dayKey(d),v=data.sessions.filter(s=>dayKey(s.date)===k).reduce((a,s)=>a+s.seconds,0);days.push({label:d.toLocaleDateString(undefined,{weekday:'short'}),v})}
+ const max=Math.max(3600,...days.map(x=>x.v));$('weekly').innerHTML=days.map(x=>`<div class="barrow"><span>${x.label}</span><div class="bar"><i style="width:${x.v/max*100}%"></i></div><b>${x.v?human(x.v):'—'}</b></div>`).join('');
+ const sums={};data.sessions.forEach(s=>sums[s.subject]=(sums[s.subject]||0)+s.seconds);let entries=Object.entries(sums).sort((a,b)=>b[1]-a[1]);$('subjects').innerHTML=entries.length?entries.map(([n,v])=>`<div class="barrow"><span>${escapeHtml(n)}</span><div class="bar"><i style="width:${v/Math.max(...entries.map(e=>e[1]))*100}%"></i></div><b>${human(v)}</b></div>`).join(''):'<div class="empty">Your subject analytics will appear after your first session.</div>';
+ $('tasks').innerHTML=data.tasks.length?data.tasks.map((t,i)=>`<div class="item"><input type="checkbox" style="width:auto" data-task="${i}" ${t.done?'checked':''}><span style="${t.done?'text-decoration:line-through;opacity:.55':''}">${escapeHtml(t.text)}</span><button class="secondary" data-del="${i}">Delete</button></div>`).join(''):'<div class="empty">No tasks yet. Add one above.</div>';
+ $('history').innerHTML=data.sessions.length?data.sessions.slice(0,8).map(s=>`<div class="item"><span><strong>${escapeHtml(s.subject)}</strong><br><small>${new Date(s.date).toLocaleString()}</small></span><b>${human(s.seconds)}</b></div>`).join(''):'<div class="empty">No sessions recorded yet. Start your first timer!</div>';
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+$('saveGoal').onclick=()=>{data.goal=Math.max(.5,Math.min(24,Number($('goal').value)||3));save();render()};
+$('addTask').onclick=()=>{let v=$('taskInput').value.trim();if(!v)return;data.tasks.push({text:v,done:false});$('taskInput').value='';save();render()};
+$('taskInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('addTask').click()});
+$('tasks').addEventListener('change',e=>{if(e.target.dataset.task!==undefined){data.tasks[Number(e.target.dataset.task)].done=e.target.checked;save();render()}});
+$('tasks').addEventListener('click',e=>{if(e.target.dataset.del!==undefined){data.tasks.splice(Number(e.target.dataset.del),1);save();render()}});
+$('export').onclick=()=>{let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='my-analysis-data.json';a.click();URL.revokeObjectURL(a.href)};
+$('reset').onclick=()=>{if(confirm('Delete all study sessions, tasks and goals from this browser?')){data={sessions:[],tasks:[],goal:3};save();render()}};
+render();paintClock();
+</script>
+</body></html>
